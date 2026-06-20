@@ -1,0 +1,89 @@
+version: '3.9'
+
+services:
+  api-gateway:
+    build:
+      context: ./microservices/api-gateway
+    container_name: ecommerce-api-gateway-ms
+    environment:
+      PORT: 8080
+      CORS_ORIGIN: http://localhost:3000
+      USER_SERVICE_URL: http://user-service:5001
+      PRODUCT_SERVICE_URL: http://product-service:5002
+      ORDER_SERVICE_URL: http://order-service:5003
+      NOTIFICATION_SERVICE_URL: http://notification-service:5004
+    ports:
+      - "8080:8080"
+    depends_on:
+      - user-service
+      - product-service
+      - order-service
+      - notification-service
+    networks:
+      - ecommerce-ms-network
+
+  user-service:
+    build:
+      context: ./microservices/user-service
+    container_name: ecommerce-user-service
+    environment:
+      PORT: 5001
+      JWT_SECRET: dev_jwt_secret
+      JWT_EXPIRES_IN: 1d
+    ports:
+      - "5001:5001"
+    networks:
+      - ecommerce-ms-network
+
+  product-service:
+    build:
+      context: ./microservices/product-service
+    container_name: ecommerce-product-service
+    environment:
+      PORT: 5002
+      MONGODB_URI: mongodb://mongodb:27017/ecommerce
+    ports:
+      - "5002:5002"
+    depends_on:
+      - mongodb
+    networks:
+      - ecommerce-ms-network
+
+  order-service:
+    build:
+      context: ./microservices/order-service
+    container_name: ecommerce-order-service
+    environment:
+      PORT: 5003
+    ports:
+      - "5003:5003"
+    networks:
+      - ecommerce-ms-network
+
+  notification-service:
+    build:
+      context: ./microservices/notification-service
+    container_name: ecommerce-notification-service
+    environment:
+      PORT: 5004
+    ports:
+      - "5004:5004"
+    networks:
+      - ecommerce-ms-network
+
+  mongodb:
+    image: mongo:7.0
+    container_name: ecommerce-mongodb-ms
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_ms_data:/data/db
+    networks:
+      - ecommerce-ms-network
+
+volumes:
+  mongodb_ms_data:
+
+networks:
+  ecommerce-ms-network:
+    driver: bridge

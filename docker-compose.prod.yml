@@ -1,0 +1,15 @@
+version: '3'
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/ecommerce
+      REDIS_HOST: redis
+      KAFKA_BROKER: kafka:9092
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      - backend
